@@ -1,0 +1,16 @@
+xferd runs a small HTTP server on your device. Open the displayed URL
+in any browser on the same network: browse files, stream music and
+video, view photos, transfer uploads, download APKs, and sync clipboard
+text. Everything stays on your LAN - no cloud, no accounts, no ads.
+
+Permissions explained:
+- All Files Access (MANAGE_EXTERNAL_STORAGE): required for the file
+  browser tab to list and transfer arbitrary user files. Media-only
+  tabs work without it.
+- READ_MEDIA_AUDIO / IMAGES / VIDEO: media library tabs.
+- QUERY_ALL_PACKAGES: the Apps tab lists installed apps and exports
+  their APKs.
+- INTERNET: only for the opt-in donation-stats display (public
+  blockchain explorer data). No analytics.
+
+Donations are optional; the app is fully free forever.
