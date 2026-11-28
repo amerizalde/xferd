@@ -13,12 +13,13 @@
       -keypass for PKCS12). Cert SHA-256 31000aa82b3560fc07181a033b917575.
 - [x] `targetSdk` 35 (≥ F-Droid minimum).
 - [x] No nonFree deps (NanoHTTPD + ZXing core).
-- [~] ProGuard/R8 enabled for release (301 KB APK); R8-on device run:
-      pending tablet wake (device dozing); NanoHTTPD/ZXing keep rules in
-      proguard-rules.pro.
-- [ ] In-app explanation screen before the MANAGE_EXTERNAL_STORAGE prompt
-      (F-Droid review requirement for All Files Access) + QUERY_ALL_PACKAGES
-      explanation in the app description.
+- [x] ProGuard/R8 enabled for release (301 KB APK); R8-on device run:
+      verified green on tablet (signed v1.0.0): version/images 921/videos 2/
+      files 141, thumb (probe-URIs fix), fs stream + Range 206, zip entries,
+      clipboard round-trip, packages 518.
+- [x] In-app explanation screen before the MANAGE_EXTERNAL_STORAGE prompt
+      (`showStorageExplain` in MainActivity, F-Droid requirement) + QUERY_ALL_PACKAGES
+      explanation in the app description (full_description.txt).
 - [ ] `versionCode`/`versionName` from git tags (F-Droid updates by tag).
 
 ## Phase B — metadata (scaffolded under fastlane/)
@@ -33,7 +34,8 @@
 - [x] Privacy-policy page: `docs/privacy.md` → GitHub Pages at
       https://amerizalde.github.io/xferd/privacy.html (URL in full
       description).
-- [ ] 2–8 screenshots (1080p) — capture from device web UI.
+- [x] Screenshots: 4 web-UI phone shots (1080x1200: Images, Files, Videos,
+      Apps) + tablet shot (2560x1600 running state with donation QR).
 
 ## Phase C — submission
 

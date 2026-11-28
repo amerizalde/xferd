@@ -202,41 +202,37 @@ object Media {
     fun thumbnailMap(): Resp =
         jsonOk(Status.OK, JSONObject().put("content", JSONObject()))
 
-    /** Per-id thumbnail via ContentResolver.loadThumbnail (SPEC §3). */
+    /** Per-id thumbnail via ContentResolver.loadThumbnail (SPEC §3).
+     *  Probe images/video/audio URIs directly: Samsung's provider answers the
+     *  unified files URI with a legacy shim (audio rows), so media_type
+     *  lookup there is unreliable. */
     fun thumb(ctx: Context, idStr: String): Resp {
         val id = idStr.toLongOrNull() ?: return jsonErr(Status.BAD_REQUEST, "bad id")
-        val typeUri = MediaStore.Files.getContentUri("external")
-        var base: Uri? = null
-        ctx.contentResolver.query(
-            typeUri, arrayOf("media_type"),
-            MediaStore.MediaColumns._ID + " = ?", arrayOf(id.toString()), null
-        )?.use { c ->
-            if (c.moveToFirst()) {
-                base = when (c.getInt(0)) {
-                    MEDIA_TYPE_IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                    MEDIA_TYPE_VIDEO -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                    MEDIA_TYPE_AUDIO -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                    else -> null
+        val candidates = listOf(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+        )
+        var lastErr: Throwable? = null
+        for (b in candidates) {
+            val uri = Uri.withAppendedPath(b, id.toString())
+            try {
+                val bytes = if (Build.VERSION.SDK_INT >= 29) {
+                    val bmp = ctx.contentResolver.loadThumbnail(uri, Size(256, 256), null)
+                    val out = ByteArrayOutputStream()
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                    out.toByteArray()
+                } else {
+                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: continue
                 }
+                return NanoHTTPD.newFixedLengthResponse(
+                    Status.OK, "image/jpeg",
+                    java.io.ByteArrayInputStream(bytes), bytes.size.toLong())
+            } catch (t: Throwable) {
+                lastErr = t
             }
         }
-        val b = base ?: return jsonErr(Status.NOT_FOUND, "media $id not found")
-        val uri = Uri.withAppendedPath(b, id.toString())
-        return try {
-            val bytes = if (Build.VERSION.SDK_INT >= 29) {
-                val bmp = ctx.contentResolver.loadThumbnail(uri, Size(256, 256), null)
-                val out = ByteArrayOutputStream()
-                bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
-                out.toByteArray()
-            } else {
-                ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: return jsonErr(Status.NOT_FOUND, "no stream for $id")
-            }
-            NanoHTTPD.newFixedLengthResponse(
-                Status.OK, "image/jpeg",
-                java.io.ByteArrayInputStream(bytes), bytes.size.toLong())
-        } catch (t: Throwable) {
-            jsonErr(Status.NOT_FOUND, "thumbnail failed: ${t.message}")
-        }
+        return jsonErr(Status.NOT_FOUND, "thumbnail failed: ${lastErr?.message ?: "no item id $id"}")
     }
 }
