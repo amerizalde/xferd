@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        // Local Maven repo seeding nanohttpd + zxing (proxied network restricts
+        // some Maven Central paths); online repos remain primary.
+        maven { url = uri("${rootDir}/gradle/localrepo") }
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "xferd"
+include ':app'

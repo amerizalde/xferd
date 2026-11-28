@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>xferd</title>
+<link rel="icon" href="icons/download.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" title="xferd — LAN file &amp; media server">xferd</div>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a class="tab" href="#/files" data-route="files"><i class="ic" style="--m:url(icons/folder.svg)"></i><span>Files</span></a>
+    <a class="tab" href="#/images" data-route="images"><i class="ic" style="--m:url(icons/image.svg)"></i><span>Images</span></a>
+    <a class="tab" href="#/videos" data-route="videos"><i class="ic" style="--m:url(icons/video.svg)"></i><span>Videos</span></a>
+    <a class="tab" href="#/music" data-route="music"><i class="ic" style="--m:url(icons/music.svg)"></i><span>Music</span></a>
+    <a class="tab" href="#/docs" data-route="docs"><i class="ic" style="--m:url(icons/document.svg)"></i><span>Documents</span></a>
+    <a class="tab" href="#/apps" data-route="apps"><i class="ic" style="--m:url(icons/apps.svg)"></i><span>Apps</span></a>
+    <a class="tab" href="#/clipboard" data-route="clipboard"><i class="ic" style="--m:url(icons/clipboard.svg)"></i><span>Clipboard</span></a>
+  </nav>
+</header>
+
+<main id="view" tabindex="-1" aria-live="polite"></main>
+
+<footer class="statusbar">
+  <span id="versionline">connecting…</span>
+  <span id="storage-summary"></span>
+</footer>
+
+<div id="overlays"></div>
+
+<input type="file" id="picker-files" multiple hidden>
+<input type="file" id="picker-folder" webkitdirectory hidden>
+
+<script src="util.js"></script>
+<script src="api.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

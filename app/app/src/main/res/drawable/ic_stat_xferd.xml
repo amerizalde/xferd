@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: two transfer arrows (monochrome). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,8h11v2.5l3.5,-3.5L17,3.5V6H4v2h2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18,16H7v-2.5L3.5,17L7,20.5V18h13v-2h-2z" />
+</vector>

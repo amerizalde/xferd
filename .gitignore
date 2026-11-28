@@ -6,3 +6,6 @@ build/
 *.keystore
 *.jks
 secrets/
+web/mock/fakeroot/
+*.log
+__pycache__/

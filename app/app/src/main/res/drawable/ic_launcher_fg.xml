@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original mark: a phone and a browser exchanging data (two arrows). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- device body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,30h14v48h-14z" />
+    <path
+        android:fillColor="#0E6E63"
+        android:pathData="M32,34h10v36h-10z" />
+    <!-- browser window -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,34h24v40h-24z" />
+    <path
+        android:fillColor="#0E6E63"
+        android:pathData="M57,40h18v31h-18z" />
+    <!-- arrow: device -> browser -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M46,44h10v4h-10z" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M54,40l8,6l-8,6z" />
+    <!-- arrow: browser -> device -->
+    <path
+        android:fillColor="#80DEEA"
+        android:pathData="M48,60h8v4h-8z" />
+    <path
+        android:fillColor="#80DEEA"
+        android:pathData="M54,56l-8,6l8,6z" />
+</vector>
