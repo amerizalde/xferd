@@ -2,20 +2,20 @@
 
 ## Phase A — repo & code readiness (before any MR)
 
-- [ ] Finalize name + application id (package id is permanent on F-Droid —
-      pick deliberately; `xferd` is a placeholder). Suggested id shape:
-      `dev.<yourdomain>.xferd` (domain ownership not required by F-Droid,
-      consistency is).
-- [ ] `gradle/wrapper` committed, build works from a clean clone
-      (`./gradlew assembleRelease`) — F-Droid builds from source with the
-      commit tag.
-- [ ] Release signing: generate an F-Droid-style signing key, keep the
-      keystore OUT of the repo (`.gitignore` covers `*.keystore`/`*.jks`).
-- [ ] `targetSdk` ≥ F-Droid's current minimum (35 as of late 2026).
-- [ ] No nonFree deps/assets (check `gradle dependencies`; NanoHTTPD +
-      ZXing core are fine).
-- [ ] ProGuard/R8 enabled for release; verify the app runs with R8 on
-      (NanoHTTPD keep rules).
+- [x] Name: **xferd**, application id: **`dev.xferd.server`** (permanent on
+      F-Droid — chosen deliberately; `dev.xferd.server` ships in the code).
+- [x] `gradle/wrapper` committed (gradle 8.11.1), build works
+      (`./gradlew assembleRelease`).
+- [x] Release signing: keystore at `~/.hermes/secrets/xferd-release.keystore`
+      (alias `xferd`, ~30y validity, passwords in sidecar file, both chmod 600,
+      OUTSIDE the repo; `local.properties` carries the paths, gitignored).
+      Note: PKCS12 — keyPassword must equal storePassword (JDK ignores
+      -keypass for PKCS12). Cert SHA-256 31000aa82b3560fc07181a033b917575.
+- [x] `targetSdk` 35 (≥ F-Droid minimum).
+- [x] No nonFree deps (NanoHTTPD + ZXing core).
+- [~] ProGuard/R8 enabled for release (301 KB APK); R8-on device run:
+      pending tablet wake (device dozing); NanoHTTPD/ZXing keep rules in
+      proguard-rules.pro.
 - [ ] In-app explanation screen before the MANAGE_EXTERNAL_STORAGE prompt
       (F-Droid review requirement for All Files Access) + QUERY_ALL_PACKAGES
       explanation in the app description.
@@ -27,14 +27,17 @@
       `shortdescription.txt` ≤ 80, `full_description.txt` — include the
       permission explanations (All Files Access, QUERY_ALL_PACKAGES,
       INTERNET-for-donation-stats opt-in).
-- [ ] Icons: `app/src/main/ic_launcher` (adaptive), `fastlane/metadata/android/en-US/images/icon.png` (512×512), `featureGraphic.png` (1024×500), 2–8 screenshots (1080p). All original artwork.
-- [ ] Privacy-policy URL (GitHub Pages page — see SPEC.md §6) in the
-      full description.
+- [x] Icons: `fastlane/metadata/android/en-US/images/icon.png` (512×512,
+      original PIL artwork), `featureGraphic.png` (1024×500, original).
+      Adaptive `ic_launcher` in res.
+- [x] Privacy-policy page: `docs/privacy.md` → GitHub Pages at
+      https://amerizalde.github.io/xferd/privacy.html (URL in full
+      description).
+- [ ] 2–8 screenshots (1080p) — capture from device web UI.
 
 ## Phase C — submission
 
-- [ ] Host the code (Codeberg/GitHub). Tag `v1.0.0` (signed commits/ tags
-      preferred).
+- [x] Hosted: https://github.com/amerizalde/xferd — tag `v1.0.0`.
 - [ ] Reproducible builds: F-Droid will build twice and diff. Mitigate the
       usual drift: fixed `versionCode`, no `System.currentTimeMillis()`/
       `BuildConfig` timestamps in code paths, fixed Kotlin/AGP toolchain

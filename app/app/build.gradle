@@ -7,6 +7,21 @@ android {
     namespace 'dev.xferd.server'
     compileSdk 35
 
+    def propsFile = rootProject.file('local.properties')
+    def props = new Properties()
+    if (propsFile.exists()) propsFile.withInputStream { props.load(it) }
+
+    signingConfigs {
+        release {
+            if (props.getProperty('xferdStoreFile') != null) {
+                storeFile file(props.getProperty('xferdStoreFile'))
+                storePassword props.getProperty('xferdStorePassword')
+                keyAlias props.getProperty('xferdKeyAlias')
+                keyPassword props.getProperty('xferdKeyPassword')
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "dev.xferd.server"
         minSdk 26
@@ -20,8 +35,12 @@ android {
             minifyEnabled false
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (props.getProperty('xferdStoreFile') != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

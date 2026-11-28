@@ -14,3 +14,6 @@ Permissions explained:
   blockchain explorer data). No analytics.
 
 Donations are optional; the app is fully free forever.
+
+Privacy policy: https://amerizalde.github.io/xferd/privacy.html
+Source: https://github.com/amerizalde/xferd
