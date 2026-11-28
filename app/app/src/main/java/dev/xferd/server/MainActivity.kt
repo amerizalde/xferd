@@ -172,8 +172,15 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ run
 
-    override fun onResume() {
-        super.onResume()
+    private val tickHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            refreshChrome()
+            tickHandler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun refreshChrome() {
         val running = XferdService.running.get()
         val port = prefs.port
         urlText.text = NetInfo.baseUrl(port)
@@ -187,10 +194,22 @@ class MainActivity : Activity() {
             shape = GradientDrawable.OVAL
             setColor(getColor(if (running) R.color.xferd_stop else R.color.xferd_accent))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshChrome()
         versionText.text =
             "xferd ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.SDK_INT}"
         renderStats()
         if (prefs.showStats) fetchStats()
+        tickHandler.removeCallbacks(ticker)
+        tickHandler.postDelayed(ticker, 1000)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        tickHandler.removeCallbacks(ticker)
     }
 
     private fun onFabClick() {

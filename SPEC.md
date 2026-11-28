@@ -55,7 +55,7 @@ NOT query params):
 | Route | Method | Response |
 |---|---|---|
 | `/api/info` | GET | `{storagePaths:{root,internal,externals[]}}, {directories:{alarms,documents,downloads,movies,music,notifications,pictures,podcasts,ringtones,camera}}` each `{path,exists}`, `brand,model,sdk,premium:bool,hasSdCardWritePermission:bool` |
-| `/api/ls<abs>` | GET | `{name,isDir,size,mTime,isReadable,isWritable,content:[{name,isDir,size,mTime}]}` |
+| `/api/ls<abs>` | GET | `{name,isDir,size,mTime,isReadable,isWritable,content:[{name,isDir,size,mTime}]}` (mTime in ms here; content-table mTime is seconds) |
 | `/api/fs<abs>` | GET | file bytes; `?attachment` / `?attachment=name` for download disposition |
 | `/api/fs<dir>` | POST | multipart upload, field name = relative path |
 | `/api/fs<abs>` | POST | raw single-file upload to full path |

@@ -43,7 +43,7 @@ object Media {
             MediaStore.MediaColumns.MIME_TYPE,
             MediaStore.MediaColumns.DATE_MODIFIED,
             MediaStore.MediaColumns.BUCKET_ID,
-            "bucket_name")
+            MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
         val arr = JSONArray()
         ctx.contentResolver.query(uri, cols, null, null, null)?.use { c ->
             val iId = c.getColumnIndex(MediaStore.MediaColumns._ID)
@@ -52,7 +52,8 @@ object Media {
             val iMime = c.getColumnIndex(MediaStore.MediaColumns.MIME_TYPE)
             val iMt = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
             val iBucket = c.getColumnIndex(MediaStore.MediaColumns.BUCKET_ID)
-            val iBucketName = c.getColumnIndex("bucket_name")
+            val iBucketName = c.getColumnIndex(
+                MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
             while (c.moveToNext()) {
                 arr.put(JSONObject()
                     .put("id", c.getLong(iId))
