@@ -15,6 +15,7 @@ import android.net.Network
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import android.content.BroadcastReceiver
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -40,6 +41,7 @@ class XferdService : Service() {
     }
 
     private var server: XferdServer? = null
+    private var secureServer: XferdServer? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var netCallback: ConnectivityManager.NetworkCallback? = null
     private var port: Int = 0
@@ -82,7 +84,22 @@ class XferdService : Service() {
             s.start()
             server = s
             running.set(true)
-            postNotification(NetInfo.baseUrl(p))
+            var msg = NetInfo.baseUrl(p)
+            // HTTPS companion on port+1: Chromium's Local Network Access policy
+            // blocks fetch/media from http://<private-ip> origins; the secure
+            // origin (self-signed, accepted once) makes the SPA work in Chrome.
+            val sp = if (p < 65535) p + 1 else p - 1
+            try {
+                Tls.sslContextFor(applicationContext)?.let { ssl ->
+                    val ss = SecureXferdServer(applicationContext, sp, ssl)
+                    ss.start()
+                    secureServer = ss
+                    msg += "  ·  https://" + (NetInfo.localIpv4() ?: "localhost") + ":" + sp + " (recommended for Chrome)"
+                }
+            } catch (t: Throwable) {
+                Log.w("xferd-tls", "secure server not started: ${t.message}")
+            }
+            postNotification(msg)
             acquireWakeLock()
             registerNetMonitor()
         } catch (e: IOException) {
@@ -148,6 +165,8 @@ class XferdService : Service() {
     private fun stopServerOnly() {
         server?.stop()
         server = null
+        secureServer?.stop()
+        secureServer = null
         running.set(false)
     }
 

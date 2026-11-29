@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private lateinit var storageGrant: StorageGrant
 
     private lateinit var urlText: TextView
+    private lateinit var httpsText: TextView
     private lateinit var statusText: TextView
     private lateinit var fab: Button
     private lateinit var versionText: TextView
@@ -72,6 +73,14 @@ class MainActivity : Activity() {
         }
         col.addView(marginTop(urlText, dp(18)))
         col.addView(text("Tap the address to copy it", 12f, color = Color.GRAY))
+
+        httpsText = text("", 15f, mono = true, color = accent)
+        httpsText.setOnClickListener {
+            copyToClipboard("xferd HTTPS URL", httpsText.text.toString())
+            toast("URL copied")
+        }
+        col.addView(marginTop(httpsText, dp(8)))
+        col.addView(text("HTTPS: Chrome-friendly (self-signed: choose “Advanced → Continue” once)", 12f, color = Color.GRAY))
 
         statusText = text("", 14f)
         col.addView(marginTop(statusText, dp(10)))
@@ -184,6 +193,10 @@ class MainActivity : Activity() {
         val running = XferdService.running.get()
         val port = prefs.port
         urlText.text = NetInfo.baseUrl(port)
+        val ip = NetInfo.localIpv4() ?: "localhost"
+        val sp = if (port < 65535) port + 1 else port - 1
+        httpsText.text = if (running) "https://$ip:$sp" else ""
+        httpsText.visibility = if (running) android.view.View.VISIBLE else android.view.View.GONE
         statusText.text = if (running) {
             "Running — open ${NetInfo.baseUrl(port)} on any browser on your Wi-Fi"
         } else {
