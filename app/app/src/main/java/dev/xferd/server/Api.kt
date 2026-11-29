@@ -74,7 +74,14 @@ object Api {
     private fun bodyIds(s: NanoHTTPD.IHTTPSession): List<Long>? {
         val arr = jsonBody(s)?.optJSONArray("ids") ?: return null
         return (0 until arr.length()).mapNotNull { i ->
-            if (arr.isNull(i)) null else arr.optLong(i)
+            // MediaStore ids are 64-bit hashes; Android's org.json optLong
+            // coerces numeric strings through Double (loses precision > 2^53).
+            // Parse strings exactly as Long.
+            when (val v = arr.opt(i)) {
+                is Number -> v.toLong()
+                is String -> v.trim().toLongOrNull()
+                else -> null
+            }
         }
     }
 

@@ -30,8 +30,19 @@ fun gzipBytes(bytes: ByteArray): ByteArray {
     return out.toByteArray()
 }
 
+// Explicit media-type map first: OEM MimeTypeMap tables are unreliable
+// (Samsung OneUI maps .m4a -> audio/mpeg, which breaks Chromium's audio
+// demuxer on MP4-container files; the system MediaPlayer sniffs and copes).
+private val extMime = mapOf(
+    "m4a" to "audio/mp4", "mp4" to "video/mp4", "m4v" to "video/mp4",
+    "mp3" to "audio/mpeg", "aac" to "audio/aac", "ogg" to "audio/ogg",
+    "oga" to "audio/ogg", "opus" to "audio/ogg", "flac" to "audio/flac",
+    "wav" to "audio/wav", "webm" to "video/webm", "mkv" to "video/x-matroska",
+    "mov" to "video/quicktime", "avi" to "video/x-msvideo", "ts" to "video/mp2t")
+
 fun mimeFor(path: String): String {
     val ext = path.substringAfterLast('.', "").lowercase()
+    extMime[ext]?.let { return it }
     return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
 }
 

@@ -127,7 +127,7 @@ object Media {
                 val id = c.getLong(iId)
                 if (idSet != null && id !in idSet) continue
                 arr.put(JSONObject()
-                    .put("id", id)
+                    .put("id", id.toString())
                     .put("name", c.getString(iName) ?: "")
                     .put("art", JSONObject.NULL)
                     .put("numSongs", c.getLong(iNum))
@@ -154,6 +154,26 @@ object Media {
             MediaStore.MediaColumns.TITLE,
             MediaStore.Audio.Media.YEAR)
         val idSet = ids?.toHashSet()
+        // Samsung provider answers the albums table with a legacy shim whose
+        // _ID namespace does NOT match tracks' ALBUM_ID. Album NAME is the
+        // stable join: resolve requested ids to names, match tracks by either.
+        val nameSet: HashSet<String>? = idSet?.let { req ->
+            HashSet<String>().apply {
+                ctx.contentResolver.query(
+                    MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
+                    arrayOf(MediaStore.Audio.Albums._ID, MediaStore.Audio.Albums.ALBUM),
+                    null, null, null
+                )?.use { c ->
+                    val iAid = c.getColumnIndex(MediaStore.Audio.Albums._ID)
+                    val iAlb = c.getColumnIndex(MediaStore.Audio.Albums.ALBUM)
+                    while (c.moveToNext()) {
+                        if (iAid >= 0 && c.getLong(iAid) in req) {
+                            c.getString(iAlb)?.let { add(it) }
+                        }
+                    }
+                }
+            }
+        }
         val arr = JSONArray()
         ctx.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols, null, null,
@@ -175,7 +195,9 @@ object Media {
             val iYear = c.getColumnIndex(MediaStore.Audio.Media.YEAR)
             while (c.moveToNext()) {
                 val albumId = c.getLong(iAlbumId)
-                if (idSet != null && albumId !in idSet) continue
+                if (idSet != null && albumId !in idSet &&
+                    c.getString(iAlbum) !in (nameSet ?: emptySet())
+                ) continue
                 val track = c.getInt(iTrack)
                 val year = if (iYear >= 0) c.getInt(iYear) else 0
                 arr.put(JSONObject()
@@ -187,7 +209,7 @@ object Media {
                     .put("name", c.getString(iName) ?: "")
                     .put("artistId", c.getLong(iArtistId))
                     .put("artist", c.getString(iArtist) ?: "<unknown>")
-                    .put("albumId", albumId)
+                    .put("albumId", albumId.toString())
                     .put("album", c.getString(iAlbum) ?: "<unknown>")
                     .put("duration", c.getLong(iDur))
                     .put("track", if (track > 0) track else JSONObject.NULL)
